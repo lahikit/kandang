@@ -318,8 +318,9 @@ async function sambungConnector() {
     await koneksi.connect();
     catat(`tersambung ke live @${ROOM}`);
   } catch (e) {
-    catat('gagal menyambung ke live:', e?.message || e);
-    catat('Periksa: akun sedang live, nama pengguna benar, dan kuota tanda tangan tidak habis.');
+    const pesan = String(e?.info || e?.message || e).replace(/\s+/g, ' ').slice(0, 400);
+    catat('gagal menyambung ke live:', pesan);
+    catat('Periksa: akun sedang live, nama pengguna benar, dan kunci Euler Stream kalau jalur ini dipakai.');
   }
 }
 

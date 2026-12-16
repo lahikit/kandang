@@ -78,7 +78,11 @@ npm install tiktok-live-connector
 node server.js --sumber=connector --room=namapengguna
 ```
 
-Jalur ini memakai tanda tangan Euler Stream. Tanpa kunci API biasanya tetap jalan dengan batas laju; kalau kena batas, koneksi gagal dan pesannya muncul di terminal. **Jalur ini belum pernah diuji dengan live sungguhan** saat repo ini dibuat, jadi anggap percobaan, bukan jaminan. Kalau gagal, pakai Jalur A.
+Jalur ini memakai pustaka `tiktok-live-connector` (versi yang diuji saat repo dibuat: 2.6.0) dan tanda tangan Euler Stream.
+
+Hasil uji saat repo ini dibuat: sambungan ke nama pengguna yang tidak ada **gagal dengan pesan yang jelas** di terminal, jadi sambungan dan penanganan galatnya bekerja. Tapi di mesin uji, TikTok memblokir jalur HTML-nya, dan pencarian room lewat Euler Stream menjawab **HTTP 401: butuh kunci API dengan paket Business**. Artinya tanpa kunci Euler Stream berbayar, jalur ini bisa gagal walaupun akunmu sedang live.
+
+Jadi: **belum pernah diuji dengan live sungguhan**, dan butuh kunci Euler Stream untuk jalan. Kalau tidak punya kunci, pakai Jalur A.
 
 ### Yang perlu siap di akun TikTok
 
@@ -135,6 +139,8 @@ node uji.mjs
 ```
 
 Uji ini memeriksa: berkas config, mode demo, gift kecil dan besar, komentar, like, gift tak dikenal, reset, penolakan berkas di luar folder, **jalur TikFinity** (memakai TikFinity palsu), penghitungan combo gift, dan pencatatan event mentah. Hasil terakhir saat repo ini dibuat: 14 lulus, 0 gagal.
+
+Uji juga menjalankan jalur `tiktok-live-connector` tanpa paket terpasang, untuk memastikan server tetap jalan dan memberi pesan yang jelas.
 
 Untuk melihat jalur live tanpa siaran dan tanpa TikFinity:
 
