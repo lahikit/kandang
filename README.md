@@ -15,7 +15,7 @@ Semua pemetaan gift ke aksi ada di satu berkas, `config-gift.json`. Ubah, simpan
 
 ## Yang perlu disiapkan
 
-- **Node.js 20 atau lebih baru** (https://nodejs.org, pilih LTS). Tidak perlu `npm install`, tidak ada dependensi.
+- **Node.js 22 atau lebih baru** (https://nodejs.org, pilih LTS terbaru). Tidak perlu `npm install`, tidak ada dependensi. Node 22 dipakai karena jalur TikFinity membutuhkan WebSocket bawaan.
 - Untuk siaran: **OBS Studio** (atau TikTok LIVE Studio) dengan kanvas vertikal 1080x1920.
 
 ## 1. Coba dulu di mode demo (tanpa live)

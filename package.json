@@ -4,7 +4,9 @@
   "private": true,
   "description": "Game interaksi TikTok LIVE: satu makhluk di kandang kaca yang tumbuh dari gift, komentar, dan like.",
   "type": "module",
-  "engines": { "node": ">=20" },
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
     "demo": "node server.js",
     "live": "node server.js --sumber=tikfinity",

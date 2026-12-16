@@ -258,7 +258,7 @@ function terimaNormal(ev) {
 
 function sambungTikFinity() {
   if (typeof WebSocket !== 'function') {
-    catat('Node ini tidak punya WebSocket bawaan. Pakai Node 20 ke atas.');
+    catat('Node ini tidak punya WebSocket bawaan. Jalur TikFinity butuh Node 22 ke atas.');
     return;
   }
   let percobaan = 0;
