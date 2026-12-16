@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Kandang - panel demo</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: Inter, system-ui, "Segoe UI", Roboto, sans-serif; background: #070b14; color: #e6eefc; }
+  header { padding: 20px 28px; border-bottom: 1px solid #1b2436; display: flex; align-items: center; gap: 16px; }
+  header h1 { font-size: 20px; margin: 0; letter-spacing: 1px; }
+  header .status { margin-left: auto; font-size: 13px; color: #8ba3c7; }
+  main { display: flex; gap: 28px; padding: 24px 28px 60px; align-items: flex-start; flex-wrap: wrap; }
+  .pratinjau { width: 360px; height: 640px; border-radius: 16px; overflow: hidden; border: 1px solid #22304a; position: relative; background: #05070f; flex: none; }
+  .pratinjau iframe { width: 1080px; height: 1920px; border: 0; transform: scale(0.3333); transform-origin: top left; }
+  .panel { flex: 1; min-width: 320px; max-width: 620px; display: flex; flex-direction: column; gap: 18px; }
+  .kartu { background: #0d1424; border: 1px solid #1d2740; border-radius: 14px; padding: 18px; }
+  .kartu h2 { font-size: 13px; text-transform: uppercase; letter-spacing: 1.4px; color: #7f96b8; margin: 0 0 14px; }
+  .baris { display: flex; gap: 10px; flex-wrap: wrap; }
+  button { font: inherit; font-size: 14px; font-weight: 600; padding: 12px 16px; border-radius: 10px; border: 1px solid #2a3a58; background: #16203a; color: #e6eefc; cursor: pointer; }
+  button:hover { background: #1d2a48; }
+  button.utama { background: #1f6f5c; border-color: #2f9e83; }
+  button.utama:hover { background: #25806a; }
+  button.besar { background: #6b4a12; border-color: #b5852a; }
+  button.besar:hover { background: #7d5716; }
+  button.merah { background: #4a1c22; border-color: #8a2f3a; }
+  input, select { font: inherit; font-size: 14px; padding: 11px 12px; border-radius: 10px; border: 1px solid #2a3a58; background: #0b1220; color: #e6eefc; }
+  input[type=text] { flex: 1; min-width: 140px; }
+  label { font-size: 12px; color: #8ba3c7; display: block; margin-bottom: 6px; }
+  .log { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12.5px; line-height: 1.7; color: #9fb4d4; max-height: 220px; overflow: auto; }
+  .log div { border-bottom: 1px solid #16203a; padding: 3px 0; }
+  .petunjuk { font-size: 12.5px; color: #7f96b8; line-height: 1.6; }
+  kbd { background: #16203a; border: 1px solid #2a3a58; border-radius: 5px; padding: 1px 6px; font-size: 12px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>KANDANG · panel demo</h1>
+  <div class="status" id="status">menyambung…</div>
+</header>
+<main>
+  <div class="pratinjau"><iframe id="pratinjau" src="/" title="pratinjau tampilan siaran"></iframe></div>
+  <div class="panel">
+    <div class="kartu">
+      <h2>Simulasi cepat</h2>
+      <div class="baris">
+        <button class="utama" id="btnKecil">Gift kecil (Rose x1)</button>
+        <button class="besar" id="btnBesar">Gift besar (Galaxy x1)</button>
+        <button id="btnKomentar">Komentar</button>
+        <button id="btnLike">Like x20</button>
+      </div>
+      <p class="petunjuk">Pintasan: <kbd>1</kbd> gift kecil · <kbd>2</kbd> gift besar · <kbd>3</kbd> komentar · <kbd>4</kbd> like · <kbd>0</kbd> reset</p>
+    </div>
+
+    <div class="kartu">
+      <h2>Kirim gift tertentu</h2>
+      <label for="gift">Gift (nama dan koin dari config-gift.json)</label>
+      <div class="baris">
+        <select id="gift" style="flex:1"></select>
+        <input type="text" id="jumlah" value="1" style="width:80px" aria-label="jumlah">
+        <button id="btnKirim">Kirim gift</button>
+      </div>
+      <label for="nama" style="margin-top:12px">Nama pengirim</label>
+      <div class="baris">
+        <input type="text" id="nama" value="penonton-demo">
+        <input type="text" id="teks" placeholder="isi komentar…">
+        <button id="btnKirimKomentar">Kirim komentar</button>
+      </div>
+    </div>
+
+    <div class="kartu">
+      <h2>Kejadian terakhir</h2>
+      <div class="log" id="log">belum ada kejadian</div>
+      <div class="baris" style="margin-top:14px">
+        <button class="merah" id="btnReset">Reset sesi</button>
+      </div>
+    </div>
+  </div>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+let config = null;
+
+async function muat() {
+  try {
+    config = await (await fetch('/api/config')).json();
+    const pilih = $('gift');
+    pilih.innerHTML = '';
+    const daftar = Object.entries(config.gift).sort((a, b) => a[1].koin - b[1].koin);
+    for (const [nama, isi] of daftar) {
+      const o = document.createElement('option');
+      o.value = nama;
+      o.textContent = `${nama} · ${isi.koin} koin · ${isi.aksi}`;
+      pilih.appendChild(o);
+    }
+    pilih.value = 'Rose';
+  } catch (e) {
+    $('status').textContent = 'config gagal dimuat: ' + e.message;
+  }
+}
+
+async function kirim(badan) {
+  const r = await fetch('/api/demo', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(badan) });
+  if (!r.ok) $('status').textContent = 'gagal: ' + (await r.text());
+}
+
+const nama = () => $('nama').value.trim() || 'penonton-demo';
+
+$('btnKecil').onclick = () => kirim({ jenis: 'gift', gift: 'Rose', jumlah: 1, nama: nama() });
+$('btnBesar').onclick = () => kirim({ jenis: 'gift', gift: 'Galaxy', jumlah: 1, nama: nama() });
+$('btnKomentar').onclick = () => kirim({ jenis: 'komentar', nama: nama(), teks: $('teks').value.trim() || 'ih lucu banget!' });
+$('btnLike').onclick = () => kirim({ jenis: 'like', nama: nama(), jumlah: 20 });
+$('btnKirim').onclick = () => kirim({ jenis: 'gift', gift: $('gift').value, jumlah: Number($('jumlah').value) || 1, nama: nama() });
+$('btnKirimKomentar').onclick = () => kirim({ jenis: 'komentar', nama: nama(), teks: $('teks').value.trim() || 'halo!' });
+$('btnReset').onclick = async () => { await fetch('/api/reset', { method: 'POST' }); };
+
+document.addEventListener('keydown', (e) => {
+  if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
+  if (e.key === '1') $('btnKecil').click();
+  if (e.key === '2') $('btnBesar').click();
+  if (e.key === '3') $('btnKomentar').click();
+  if (e.key === '4') $('btnLike').click();
+  if (e.key === '0') $('btnReset').click();
+});
+
+function tampilkan(s) {
+  const sumber = s.sumber === 'demo' ? 'mode demo' : `sumber: ${s.sumber}`;
+  $('status').textContent = `${sumber} · tahap ${s.tahap} · energi ${Math.round(s.energi)}% · ${s.totalKoin} koin · ${s.totalGift} gift`;
+  const log = $('log');
+  if (!s.riwayat || !s.riwayat.length) { log.textContent = 'belum ada kejadian'; return; }
+  log.innerHTML = s.riwayat.map((r) => {
+    if (r.jenis === 'gift') return `<div>gift · ${r.nama} · ${r.gift} x${r.jumlah} · ${r.koin} koin · ${r.aksi}</div>`;
+    if (r.jenis === 'komentar') return `<div>komentar · ${r.nama} · ${r.teks}</div>`;
+    return `<div>like · ${r.nama} · ${r.jumlah}</div>`;
+  }).join('');
+}
+
+function sambung() {
+  const es = new EventSource('/api/stream');
+  es.onmessage = (e) => { try { tampilkan(JSON.parse(e.data)); } catch {} };
+  es.onerror = () => { $('status').textContent = 'stream terputus, mencoba lagi…'; };
+}
+
+muat();
+sambung();
+</script>
+</body>
+</html>

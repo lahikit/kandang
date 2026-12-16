@@ -1,0 +1,14 @@
+{
+  "name": "kandang",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Game interaksi TikTok LIVE: satu makhluk di kandang kaca yang tumbuh dari gift, komentar, dan like.",
+  "type": "module",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "demo": "node server.js",
+    "live": "node server.js --sumber=tikfinity",
+    "palsu": "node tikfinity-palsu.mjs",
+    "uji": "node uji.mjs"
+  }
+}
